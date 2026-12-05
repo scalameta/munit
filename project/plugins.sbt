@@ -1,4 +1,7 @@
 addSbtPlugin("com.github.sbt" % "sbt-ci-release" % "1.12.1")
+
+addSbtPlugin("com.github.sbt" % "sbt-matrix-sources" % "0.2.1")
+
 addSbtPlugin("com.eed3si9n" % "sbt-buildinfo" % "0.13.1")
 
 addSbtPlugin("org.scalameta" % "sbt-mdoc" % "2.9.1")

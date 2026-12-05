@@ -1,6 +1,8 @@
 import sbt.*
 import sbt.Keys.*
 
+import sbtmatrixsources.ProjectMatrixRows.*
+
 object Extensions {
   def scala213 = "2.13.18"
 
@@ -48,44 +50,28 @@ object Extensions {
     if (skip) Seq(bspEnabled := false) else Nil
   }
 
+  type Versions = Seq[String | VirtualAxis.ScalaVersionAxis]
+
   implicit class MatrixExtensions(private val self: ProjectMatrix)
       extends AnyVal {
-    // one row at a time, so each one knows the version it is built for
-    private def cross(platform: VirtualAxis.PlatformAxis)(
-        add: (
-            ProjectMatrix,
-            String,
-            Seq[VirtualAxis],
-            Project => Project,
-        ) => ProjectMatrix
-    )(versions: Seq[String], axes: Seq[VirtualAxis], ss: Seq[Setting[?]])(
+    private def cross(
+        platform: VirtualAxis.PlatformAxis
+    )(versions: Versions, ss: Seq[Setting[?]])(
         f: Project => Project
-    ): ProjectMatrix = versions.foldLeft(self)((m, v) =>
-      add(m, v, axes, f.andThen(_.settings(ss ++ ideSkip(platform, v) *)))
+    ): ProjectMatrix = self.addPlatformsBy(platform)(versions *)((_, sv) =>
+      f.andThen(_.settings(ss ++ ideSkip(platform, sv.scalaVersion) *))
     )
 
-    def crossJvm(
-        versions: Seq[String],
-        axes: Seq[VirtualAxis] = Nil,
-        ss: Seq[Setting[?]] = Nil,
-    )(f: Project => Project = identity): ProjectMatrix = cross(VirtualAxis.jvm)(
-      (m, v, a, g) => m.jvmPlatform(Seq(v), a, g)
-    )(versions, axes, ss)(f)
+    def crossJvm(versions: Versions, ss: Seq[Setting[?]] = Nil)(
+        f: Project => Project = identity
+    ): ProjectMatrix = cross(VirtualAxis.jvm)(versions, ss)(f)
 
-    def crossJs(
-        versions: Seq[String],
-        axes: Seq[VirtualAxis] = Nil,
-        ss: Seq[Setting[?]] = Nil,
-    )(f: Project => Project = identity): ProjectMatrix = cross(VirtualAxis.js)(
-      (m, v, a, g) => m.jsPlatform(Seq(v), a, g)
-    )(versions, axes, ss)(f)
+    def crossJs(versions: Versions)(
+        f: Project => Project = identity
+    ): ProjectMatrix = cross(VirtualAxis.js)(versions, Nil)(f)
 
-    def crossNative(
-        versions: Seq[String],
-        axes: Seq[VirtualAxis] = Nil,
-        ss: Seq[Setting[?]] = Nil,
-    )(f: Project => Project = identity): ProjectMatrix = cross(
-      VirtualAxis.native
-    )((m, v, a, g) => m.nativePlatform(Seq(v), a, g))(versions, axes, ss)(f)
+    def crossNative(versions: Versions)(
+        f: Project => Project = identity
+    ): ProjectMatrix = cross(VirtualAxis.native)(versions, Nil)(f)
   }
 }
