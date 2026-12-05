@@ -1,5 +1,3 @@
-import scala.collection.mutable
-
 import com.typesafe.tools.mima.core.*
 
 import Extensions._
@@ -148,7 +146,6 @@ val scalaReflect = Def.setting {
 
 val munitSettings = Def.settings(
   sharedSettings,
-  unmanagedMainSources("munit", "shared"),
   libraryDependencies ++= List(
     scalaReflect.value,
     ("org.portable-scala" %% "portable-scala-reflect" % "1.1.3")
@@ -158,32 +155,27 @@ val munitSettings = Def.settings(
 
 val munitOnJVM: Project => Project = _.dependsOn(junit).settings(
   mimaEnable,
-  unmanagedMainSources("munit", "jvm"),
   libraryDependencies ++= List("junit" % "junit" % junitVersion),
 )
 
 val munitOnNative: Project => Project = onNative.settings(
-  unmanagedMainSources("munit", "native", "js-native"),
   libraryDependencies ++=
-    List("org.scala-native" %% "test-interface-sbt-defs" % nativeVersion),
+    List("org.scala-native" %% "test-interface-sbt-defs" % nativeVersion)
 )
 
-val munitOnJS: Project => Project = onJS.settings(
-  unmanagedMainSources("munit", "js", "js-native"),
-  libraryDependencies ++= {
-    // Published with a plain binary suffix only
-    val binary = if (isScala3Setting.value) "2.13" else scalaBinaryVersion.value
-    def dep(name: String) = "org.scala-js" % s"${name}_$binary" % scalaJSVersion
-    List(dep("scalajs-test-interface"), dep("scalajs-junit-test-runtime"))
-  },
-)
+val munitOnJS: Project => Project = onJS.settings(libraryDependencies ++= {
+  // Published with a plain binary suffix only
+  val binary = if (isScala3Setting.value) "2.13" else scalaBinaryVersion.value
+  def dep(name: String) = "org.scala-js" % s"${name}_$binary" % scalaJSVersion
+  List(dep("scalajs-test-interface"), dep("scalajs-junit-test-runtime"))
+})
 
 lazy val munit = projectMatrix.in(file("munit")).dependsOn(munitDiff)
   .settings(munitSettings).crossJvm(allScalaVersions)(munitOnJVM)
   .crossJs(allScalaVersions)(munitOnJS)
-  .crossJs(List(scala3next), nextRow)(munitOnJS.settings(unpublished))
+  .crossJs(nextRow)(munitOnJS.settings(unpublished))
   .crossNative(allScalaVersions)(munitOnNative)
-  .crossNative(List(scala3next), nextRow)(munitOnNative.settings(unpublished))
+  .crossNative(nextRow)(munitOnNative.settings(unpublished))
 
 lazy val munitJVM = munit.jvm(scala213)
 
@@ -209,16 +201,14 @@ lazy val plugin = project.in(file("munit-sbt")).enablePlugins(BuildInfoPlugin)
 val munitDiffSettings = Def.settings(
   moduleName := "munit-diff",
   sharedSettings,
-  unmanagedMainSources("munit-diff", "shared"),
   libraryDependencies ++= List(scalaReflect.value),
 )
 
 lazy val munitDiff = projectMatrix.in(file("munit-diff"))
   .settings(munitDiffSettings).crossJvm(allScalaVersions, ss = mimaEnable)()
-  .crossJs(allScalaVersions)(onJS)
-  .crossJs(List(scala3next), nextRow)(onJS.settings(unpublished))
+  .crossJs(allScalaVersions)(onJS).crossJs(nextRow)(onJS.settings(unpublished))
   .crossNative(allScalaVersions)(onNative)
-  .crossNative(List(scala3next), nextRow)(onNative.settings(unpublished))
+  .crossNative(nextRow)(onNative.settings(unpublished))
 
 val testsSettings = Def.settings(
   sharedSettings,
@@ -227,22 +217,16 @@ val testsSettings = Def.settings(
     "sourceDirectory" -> src("tests", "shared", "main").value.getAbsolutePath,
     scalaVersion,
   ),
-  unmanagedSources("tests", "shared"),
   unpublished,
 )
 
 val testsJVMSettings = Def.settings(
-  unmanagedSources("tests", "jvm"),
   Test / fork := true,
   Test / parallelExecution := true,
   Test / testOptions += Tests.Argument(TestFrameworks.MUnit, "+b"),
 )
 
-val testsOnNative: Project => Project = onNative
-  .settings(unmanagedSources("tests", "native"))
-
 val testsOnJS: Project => Project = onJS.settings(
-  unmanagedSources("tests", "js"),
   Compile / mainClass := Some("munit.ReflectiveInstantiationCheck"),
   scalaJSUseMainModuleInitializer := true,
   jsEnv := Def.uncached {
@@ -259,10 +243,8 @@ val testsOnJS: Project => Project = onJS.settings(
 
 lazy val tests = projectMatrix.in(file("tests")).dependsOn(munit)
   .enablePlugins(BuildInfoPlugin).settings(testsSettings)
-  .crossNative(allScalaVersions)(testsOnNative)
-  .crossNative(List(scala3next), nextRow)(testsOnNative)
-  .crossJs(allScalaVersions)(testsOnJS)
-  .crossJs(List(scala3next), nextRow)(testsOnJS)
+  .crossNative(allScalaVersions)(onNative).crossNative(nextRow)(onNative)
+  .crossJs(allScalaVersions)(testsOnJS).crossJs(nextRow)(testsOnJS)
   .crossJvm(allScalaVersions, ss = testsJVMSettings)().disablePlugins(MimaPlugin)
 
 // A matrix cell per Scala version replaces `+`, so the platform-wide commands
@@ -298,38 +280,5 @@ lazy val root = rootProject.withId("munit-root").autoAggregate.settings(
 
 Global / excludeLintKeys ++= Set(mimaPreviousArtifacts)
 
-def srcWithRoot(root: File, dir: String, cfg: String) = root / dir / "src" / cfg
-
 def src(name: String, dir: String, cfg: String) = Def
-  .setting[File](srcWithRoot((ThisBuild / baseDirectory).value / name, dir, cfg))
-
-// crossProject's layout, wired by hand: a matrix has one base directory, so
-// each cell names the trees it shares. Absent directories are harmless.
-def roots(name: String, cfg: String, dirs: String*) = Def.setting[Seq[File]] {
-  val variants = new mutable.ListBuffer[String]()
-  variants += "scala"
-  variants += "java"
-  CrossVersion.partialVersion(scalaVersion.value) match {
-    case Some((2, minor)) =>
-      variants += "scala-2"
-      variants += "scala-2." + minor
-    case Some((3, _)) => variants += "scala-3"
-    case _ =>
-  }
-  val root = (ThisBuild / baseDirectory).value / name
-  for (dir <- dirs; base = srcWithRoot(root, dir, cfg); variant <- variants)
-    yield base / variant
-}
-
-def unmanagedMainSources(name: String, dirs: String*) = Def.settings(
-  Compile / unmanagedSourceDirectories ++= roots(name, "main", dirs *).value
-)
-
-def unmanagedTestSources(name: String, dirs: String*) = Def.settings(
-  Test / unmanagedSourceDirectories ++= roots(name, "test", dirs *).value
-)
-
-def unmanagedSources(name: String, dirs: String*) = Def.settings(
-  unmanagedMainSources(name, dirs *),
-  unmanagedTestSources(name, dirs *),
-)
+  .setting[File]((ThisBuild / baseDirectory).value / name / dir / "src" / cfg)
