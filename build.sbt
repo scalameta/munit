@@ -313,7 +313,6 @@ def roots(name: String, cfg: String, dirs: String*) = Def.setting[Seq[File]] {
     case Some((2, minor)) =>
       variants += "scala-2"
       variants += "scala-2." + minor
-      if (minor < 13) variants += "scala-pre-2.13"
     case Some((3, _)) => variants += "scala-3"
     case _ =>
   }
