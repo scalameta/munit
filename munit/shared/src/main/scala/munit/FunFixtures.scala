@@ -32,7 +32,7 @@ trait FunFixtures {
           }
         )
       )
-    }(loc)
+    }(using loc)
   }
 
   object FunFixture {

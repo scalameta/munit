@@ -2,10 +2,16 @@ package munit.internal
 
 import munit.{Clue, Location}
 
+import scala.reflect.internal.util.NoSourceFile
 import scala.reflect.macros.blackbox.Context
 import scala.reflect.macros.{ParseException, TypecheckException}
 
 object MacroCompatScala2 {
+
+  private def newInstance(c: Context)(tpe: c.Type, args: c.Tree*): c.Tree = {
+    import c.universe.*
+    Apply(Select(New(TypeTree(tpe)), termNames.CONSTRUCTOR), args.toList)
+  }
 
   def locationImpl(c: Context): c.Tree = {
     import c.universe.*
@@ -17,7 +23,11 @@ object MacroCompatScala2 {
       if (path0.startsWith(workingDirectory)) path0.drop(workingDirectory.length)
       else path0
     val path = Literal(Constant(relativePath))
-    New(c.mirror.staticClass(classOf[Location].getName()), path, line)
+    newInstance(c)(
+      c.mirror.staticClass(classOf[Location].getName()).toType,
+      path,
+      line,
+    )
   }
 
   def clueImpl(c: Context)(value: c.Tree): c.Tree = {
@@ -43,7 +53,7 @@ object MacroCompatScala2 {
     }
     val source = Literal(Constant(text))
     val valueType = Literal(Constant(simplifyType(value.tpe).toString()))
-    New(
+    newInstance(c)(
       c.internal.typeRef(
         NoPrefix,
         c.mirror.staticClass(classOf[Clue[?]].getName()),
@@ -66,10 +76,15 @@ object MacroCompatScala2 {
         )
     }
 
+    def lineContent(pos: scala.reflect.api.Position): String = {
+      val source = pos.source
+      if (source eq NoSourceFile) "" else source.lineToString(pos.line - 1)
+    }
+
     def formatError(message: String, pos: scala.reflect.api.Position): String =
       new StringBuilder().append("error:")
         .append(if (message.contains('\n')) "\n" else " ").append(message)
-        .append("\n").append(pos.lineContent).append("\n")
+        .append("\n").append(lineContent(pos)).append("\n")
         .append(" " * (pos.column - 1)).append("^").toString()
 
     val message: String =

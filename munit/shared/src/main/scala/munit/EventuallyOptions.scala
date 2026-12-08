@@ -36,7 +36,7 @@ final class EventuallyOptions private (
   def addFilters(newValue: Throwable => Boolean*): EventuallyOptions =
     privateCopy(filters = this.filters ++ newValue)
 
-  private[this] def privateCopy(
+  private def privateCopy(
       maxRetries: Int = this.maxRetries,
       sleep: FiniteDuration = this.sleep,
       filters: Seq[Throwable => Boolean] = this.filters,

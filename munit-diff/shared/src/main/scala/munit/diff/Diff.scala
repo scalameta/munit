@@ -2,7 +2,7 @@ package munit.diff
 
 import munit.diff.console.{AnsiColors, Printers}
 
-import scala.collection.JavaConverters.*
+import java.util as ju
 
 class Diff(val obtained: String, val expected: String, val options: DiffOptions)
     extends Serializable {
@@ -111,13 +111,14 @@ object Diff {
   private def createUnifiedDiff(original: Seq[String], revised: Seq[String])(
       implicit options: DiffOptions
   ): String = {
-    val diff = DiffUtils.diff(original.asJava, revised.asJava)
+    val originalLines = ju.Arrays.asList(original*)
+    val diff = DiffUtils.diff(originalLines, ju.Arrays.asList(revised*))
     if (diff.getDeltas.isEmpty) ""
     else {
       val cs = options.contextSize
-      val lines = DiffUtils
-        .generateUnifiedDiff("expected", "obtained", original.asJava, diff, cs)
-        .asScala.iterator.drop(2)
+      val unified = DiffUtils
+        .generateUnifiedDiff("expected", "obtained", originalLines, diff, cs)
+      val lines = Iterator.range(2, unified.size).map(unified.get)
       val filteredLines =
         if (options.showLines) lines else lines.filterNot(_.startsWith("@@"))
       filteredLines

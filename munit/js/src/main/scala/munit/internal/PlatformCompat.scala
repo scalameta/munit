@@ -42,7 +42,7 @@ object PlatformCompat {
     else {
       val onComplete = Promise[T]()
       val timeoutHandle = timers
-        .setTimeout(duration.toMillis)(onComplete.tryFailure(
+        .setTimeout(duration.toMillis.toDouble)(onComplete.tryFailure(
           new TimeoutException(s"test timed out after $duration")
         ))
       def completeWith(result: util.Try[T]): Unit = {
@@ -50,7 +50,7 @@ object PlatformCompat {
         timers.clearTimeout(timeoutHandle)
       }
       ec.execute(() =>
-        try startFuture().onComplete(completeWith)(ec)
+        try startFuture().onComplete(completeWith)(using ec)
         catch { case NonFatal(ex) => completeWith(util.Failure(ex)) }
       )
       onComplete.future
@@ -79,7 +79,7 @@ object PlatformCompat {
         cls.newInstance().asInstanceOf[munit.Suite],
       )
     )
-  private var myClassLoader: ClassLoader = _
+  private var myClassLoader: ClassLoader = null
   def setThisClassLoader(loader: ClassLoader): Unit = myClassLoader = loader
   def getThisClassLoader: ClassLoader = myClassLoader
 

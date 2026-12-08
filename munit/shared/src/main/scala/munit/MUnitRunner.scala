@@ -5,7 +5,7 @@ import munit.internal.PlatformCompat
 import munit.internal.console.{Printers, StackTraces}
 import munit.internal.junitinterface.{Configurable, Settings}
 
-import java.lang.reflect.Modifier
+import java.lang.reflect.{InvocationTargetException, Modifier}
 
 import scala.collection.mutable
 import scala.concurrent.{ExecutionContext, Future}
@@ -24,7 +24,7 @@ class MUnitRunner(val cls: Class[? <: Suite], val suite: Suite)
     this(cls, newInstance())
 
   def this(cls: Class[? <: Suite]) =
-    this(MUnitRunner.ensureEligibleConstructor(cls), cls.newInstance())
+    this(MUnitRunner.ensureEligibleConstructor(cls), MUnitRunner.instantiate(cls))
 
   private implicit val ec: ExecutionContext = suite.munitExecutionContext
 
@@ -74,7 +74,7 @@ class MUnitRunner(val cls: Class[? <: Suite], val suite: Suite)
         }.find(candidate => !testNames.contains(candidate)).head
         testNames += testName
         val desc = Description
-          .createTestDescription(cls, testName, test.annotations*)
+          .createTestDescription(cls, testName, test.annotations.toIndexedSeq*)
         desc
       },
     )
@@ -395,6 +395,11 @@ object MUnitRunner {
       val constructor = cls.getConstructor(new Array[java.lang.Class[?]](0)*)
       Modifier.isPublic(constructor.getModifiers)
     } catch { case nsme: NoSuchMethodException => false }
+
+  // rethrow what the constructor throws, as Class.newInstance does
+  private def instantiate(cls: Class[? <: Suite]): Suite =
+    try cls.getConstructor().newInstance()
+    catch { case e: InvocationTargetException => throw e.getCause }
 
   /**
    * Exception used to wrap any throwables thrown in afterEach, in order to communicate to the runner that

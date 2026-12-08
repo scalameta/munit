@@ -4,7 +4,7 @@ import scala.concurrent.Future
 
 class AsyncFixtureTeardownFrameworkSuite extends FunSuite {
   @volatile
-  var cleanedUp: Boolean = _
+  var cleanedUp: Boolean = false
 
   val cleanupInTeardown: FunFixture[Unit] = FunFixture.async[Unit](
     _ => {

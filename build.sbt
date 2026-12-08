@@ -62,6 +62,7 @@ val scala2Versions = List(scala213, scala212)
 
 val scala3Versions = List(scala3)
 val allScalaVersions = scala2Versions ++ scala3Versions
+val releasedScalaVersions = allScalaVersions.toSet + scala3next
 
 val isScala3Setting = Def
   .setting(isScala3(CrossVersion.partialVersion(scalaVersion.value)))
@@ -124,7 +125,20 @@ val sharedSettings = List(
       case _ => Nil
     }
   },
+  fatalWarnings(Compile),
+  fatalWarnings(Test),
 )
+
+/* A compiler we do not release on only warns, and so do the snippets that mdoc
+ * compiles with Compile / scalacOptions. */
+def fatalWarnings(config: Configuration) =
+  config / compile / scalacOptions ++= {
+    if (!releasedScalaVersions(scalaVersion.value)) Nil
+    else CrossVersion.partialVersion(scalaVersion.value) match {
+      case Some((2, 12)) => List("-deprecation", "-feature", "-Xfatal-warnings")
+      case _ => List("-deprecation", "-feature", "-Werror")
+    }
+  }
 
 lazy val junit = project.in(file("junit-interface")).settings(
   mimaEnable,

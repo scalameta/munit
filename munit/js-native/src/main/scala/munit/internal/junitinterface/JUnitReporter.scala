@@ -179,7 +179,7 @@ final class JUnitReporter(
         case _ => l.info(msg)
       }
     }
-    else logNonSbt(filterAnsi(s, loggers*))
+    else logNonSbt(filterAnsi(s, loggers.toIndexedSeq*))
 
   private def logNonSbt(message: String): Unit =
     if (buffer eq null) println(message) else buffer.append(message)

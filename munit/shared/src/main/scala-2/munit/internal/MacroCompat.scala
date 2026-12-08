@@ -3,6 +3,7 @@ package munit.internal
 import munit.{Clue, Location}
 
 import scala.language.experimental.macros
+import scala.language.implicitConversions
 
 object MacroCompat {
 

@@ -61,9 +61,9 @@ class DiffsSuite extends FunSuite {
   def testAnsi(ansi: Boolean): Unit = test(s"DiffOptions: ansi=$ansi") {
     def mark(color: String)(str: String): String =
       if (ansi) AnsiColors.c(str, color) else str
-    val bold = mark(AnsiColors.Bold) _
-    val red = mark(AnsiColors.LightRed) _
-    val grn = mark(AnsiColors.LightGreen) _
+    val bold = mark(AnsiColors.Bold)(_)
+    val red = mark(AnsiColors.LightRed)(_)
+    val grn = mark(AnsiColors.LightGreen)(_)
 
     val error = // with ansi markers
       s"""|values are not the same

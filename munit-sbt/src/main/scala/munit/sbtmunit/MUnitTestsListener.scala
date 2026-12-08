@@ -7,8 +7,6 @@ import java.text.SimpleDateFormat
 import java.util.concurrent.{ConcurrentHashMap, ConcurrentLinkedQueue}
 import java.util as ju
 
-import scala.collection.JavaConverters.*
-
 class MUnitTestsListener(
     listener: MUnitReportListener,
     repository: String,
@@ -48,14 +46,17 @@ class MUnitTestsListener(
       projectName = projectName,
       javaVersion = System.getProperty("java.version"),
       os = System.getProperty("os.name"),
-      groups = groups.asScala.iterator.map { case (group, events) =>
-        MUnitTestReport.Group(
-          name = group,
-          result = overallResult(events.asScala).toString,
-          events = events.asScala.iterator.flatMap(_.detail).map(newTestEvent)
-            .toArray,
+      groups = {
+        val out = Array.newBuilder[MUnitTestReport.Group]
+        groups.forEach((group, events) =>
+          out += MUnitTestReport.Group(
+            name = group,
+            result = overallResult(events).toString,
+            events = details(events).map(newTestEvent).toArray,
+          )
         )
-      }.toArray,
+        out.result()
+      },
     )
 
   private def newTestEvent(event: Event): MUnitTestReport.TestEvent =
@@ -110,8 +111,14 @@ class MUnitTestsListener(
       }
       r
     }
-  private def overallResult(events: Iterable[TestEvent]): TestResult = events
-    .iterator.flatMap(_.detail)
+  private def details(
+      events: ConcurrentLinkedQueue[TestEvent]
+  ): Iterator[Event] = events.toArray(new Array[TestEvent](0)).iterator
+    .flatMap(_.detail)
+
+  private def overallResult(
+      events: ConcurrentLinkedQueue[TestEvent]
+  ): TestResult = details(events)
     .foldLeft(TestResult.Passed: TestResult)((sum, event) =>
       (sum, event.status) match {
         case (TestResult.Error, _) => TestResult.Error

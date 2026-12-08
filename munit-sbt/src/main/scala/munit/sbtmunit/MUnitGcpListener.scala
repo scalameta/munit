@@ -21,7 +21,7 @@ class MUnitGcpListener(
   private lazy val bucket = Option(storage.get(bucketName))
     .getOrElse(storage.create(BucketInfo.of(bucketName)))
   def onReport(report: Summary): Unit = synchronized {
-    val suffixes = Stream.from(0).map {
+    val suffixes = Iterator.from(0).map {
       case 0 => ".json"
       case n => s"-$n.json"
     }.take(maxRetries)

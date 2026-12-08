@@ -35,7 +35,7 @@ class DurationJSSuite extends FunSuite {
   test("duration-defined") {
     val events: List[Event] = run("munit.DurationJSTestSuite")
     events.foreach(event =>
-      assert(event.duration != -1L, "duration should be defined")
+      assert(event.duration() != -1L, "duration should be defined")
     )
   }
 }

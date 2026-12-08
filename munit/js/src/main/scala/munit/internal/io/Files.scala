@@ -3,14 +3,13 @@ package munit.internal.io
 import java.nio.charset.StandardCharsets
 import java.util as ju
 
-import scala.collection.JavaConverters.*
 import scala.scalajs.js
 
 object Files {
   def readAllLines(path: MunitPath): ju.List[String] = {
     val bytes = readAllBytes(path)
     val text = new String(bytes, StandardCharsets.UTF_8)
-    text.linesIterator.toSeq.asJava
+    ju.Arrays.asList(text.linesIterator.toArray*)
   }
   def readAllBytes(path: MunitPath): Array[Byte] = {
     val jsArray = JSIO.fs match {
