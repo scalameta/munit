@@ -108,6 +108,8 @@ val sharedSettings = List(
           // -Xlint is unusable because of
           // https://github.com/scala/bug/issues/10448
           "-Ywarn-unused:imports",
+          // accept the Scala 3 syntax that the formatter writes
+          "-Xsource:3",
         )
       case Some((3, minor)) => List(
           "-language:implicitConversions",
