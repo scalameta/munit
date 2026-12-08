@@ -27,8 +27,8 @@ Async tests are declared the same way as basic tests, except their test bodies
 return a value that can be converted into `Future[T]`.
 
 ```scala mdoc:silent
-import scala.concurrent.Future
-implicit val ec = scala.concurrent.ExecutionContext.global
+import scala.concurrent.{ExecutionContext, ExecutionContextExecutor, Future}
+implicit val ec: ExecutionContextExecutor = ExecutionContext.global
 test("async") {
   Future {
     println("Hello Internet!")
@@ -72,7 +72,7 @@ class TaskSuite extends munit.FunSuite {
       case LazyFuture(run) => run()
     })
   )
-  implicit val ec = ExecutionContext.global
+  implicit val ec: ExecutionContext = ExecutionContext.global
   test("ok-task") {
     LazyFuture {
       Thread.sleep(5000)
@@ -104,7 +104,7 @@ await.
 import scala.concurrent.duration.Duration
 class CustomTimeoutSuite extends munit.FunSuite {
   // await one second instead of default
-  override val munitTimeout = Duration(1, "s")
+  override val munitTimeout: Duration = Duration(1, "s")
   test("slow-async") {
     Future {
       Thread.sleep(5000)
@@ -220,7 +220,8 @@ To customize what's being displayed, one can define an `implicit` instance of th
 import munit.FunSuite
 
 class CustomContextSizeTest extends FunSuite {
-  private implicit val diffOptions = munit.diff.DiffOptions.withContextSize(10)
+  private implicit val diffOptions: munit.diff.DiffOptions =
+    munit.diff.DiffOptions.withContextSize(10)
 
   test("contextSize") {
     val a = List("a", "a", "a", "a", "a", "a", "a", "a", "a")
@@ -584,7 +585,7 @@ in your project.
 
 ```scala mdoc
 abstract class BaseSuite extends munit.FunSuite {
-  override val munitTimeout = Duration(1, "min")
+  override val munitTimeout: Duration = Duration(1, "min")
   override def munitTestTransforms = super.munitTestTransforms ++ List(???)
   // ...
 }

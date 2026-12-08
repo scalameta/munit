@@ -3,7 +3,7 @@ package munit
 import scala.concurrent._
 
 class Issue695Suite extends FunSuite {
-  override def munitExecutionContext = ExecutionContext.global
+  override def munitExecutionContext: ExecutionContext = ExecutionContext.global
 
   test("await task on global EC") {
     val p = Promise[Unit]()

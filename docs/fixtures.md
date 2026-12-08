@@ -69,7 +69,7 @@ import java.nio.file._
 import munit._
 class FilesSuite extends FunSuite {
   val file = new Fixture[Path]("files") {
-    var file: Path = null
+    private var file: Path = null
     def apply() = file
     override def beforeEach(context: BeforeEach): Unit = {
       file = Files.createTempFile("files", context.test.name)
@@ -79,7 +79,7 @@ class FilesSuite extends FunSuite {
       Files.deleteIfExists(file)
     }
   }
-  override def munitFixtures = List(file)
+  override def munitFixtures: Seq[AnyFixture[_]] = List(file)
 
   test("exists") {
     // `file` is the temporary file that was created for this test case.
@@ -108,7 +108,7 @@ class MySuite extends munit.FunSuite {
       connection.close()
     }
   }
-  override def munitFixtures = List(db)
+  override def munitFixtures: Seq[munit.AnyFixture[_]] = List(db)
 
   test("test1") {
     db() // database connection has been initialized
@@ -190,6 +190,7 @@ methods `beforeAll`, `beforeEach`, `afterEach` and `afterAll`.
 import java.nio.file._
 import java.sql.Connection
 import java.sql.DriverManager
+import munit.AnyFixture
 import munit.FutureFixture
 import munit.FunSuite
 import scala.concurrent.Future
@@ -198,7 +199,7 @@ import scala.concurrent.ExecutionContext.Implicits.global
 class AsyncFilesSuite extends FunSuite {
 
   val file = new FutureFixture[Path]("files") {
-    var file: Path = null
+    private var file: Path = null
     def apply() = file
     override def beforeEach(context: BeforeEach): Future[Unit] = Future {
       file = Files.createTempFile("files", context.test.name)
@@ -209,7 +210,7 @@ class AsyncFilesSuite extends FunSuite {
     }
   }
 
-  override def munitFixtures = List(file)
+  override def munitFixtures: Seq[AnyFixture[_]] = List(file)
 
   test("exists") {
     // `file` is the temporary file that was created for this test case.
