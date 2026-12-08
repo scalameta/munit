@@ -135,7 +135,7 @@ trait Assertions extends MacroCompat.CompileErrorMacro {
   ): Unit = StackTraces.dropInside {
     if (!compare.isEqual(obtained, expected)) {
       (obtained, expected) match {
-        case (a: Array[_], b: Array[_]) if a.sameElements(b) =>
+        case (a: Array[?], b: Array[?]) if a.sameElements(b) =>
           // Special-case error message when comparing arrays. See
           // https://github.com/scalameta/munit/pull/393 and
           // https://github.com/scalameta/munit/issues/339 for a related
@@ -223,9 +223,9 @@ trait Assertions extends MacroCompat.CompileErrorMacro {
       body
       fail(expectedExceptionMsg)
     } catch {
-      case e: FailExceptionLike[_]
+      case e: FailExceptionLike[?]
           if !T.runtimeClass.isAssignableFrom(e.getClass()) => throw e
-      case e: FailExceptionLike[_]
+      case e: FailExceptionLike[?]
           if e.getMessage.contains(expectedExceptionMsg) => throw e
       case NonFatal(e) =>
         if (T.runtimeClass.isAssignableFrom(e.getClass()))
@@ -362,7 +362,7 @@ trait Assertions extends MacroCompat.CompileErrorMacro {
       assertions.failComparison(message, obtained, expected, clues)
   }
 
-  private val munitCapturedClues: mutable.ListBuffer[Clue[_]] =
+  private val munitCapturedClues: mutable.ListBuffer[Clue[?]] =
     mutable.ListBuffer.empty
   def munitCaptureClues[T](thunk: => T): (T, Clues) = synchronized {
     munitCapturedClues.clear()
@@ -374,7 +374,7 @@ trait Assertions extends MacroCompat.CompileErrorMacro {
     munitCapturedClues += c
     c.value
   }
-  def clues(clue: Clue[_]*): Clues = new Clues(clue.toList)
+  def clues(clue: Clue[?]*): Clues = new Clues(clue.toList)
 
   def printer: Printer = EmptyPrinter
 

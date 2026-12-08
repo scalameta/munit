@@ -8,7 +8,7 @@ import scala.reflect.macros.{ParseException, TypecheckException}
 object MacroCompatScala2 {
 
   def locationImpl(c: Context): c.Tree = {
-    import c.universe._
+    import c.universe.*
     val workingDirectory: String = sys.props("user.dir") +
       java.io.File.separator
     val line = Literal(Constant(c.enclosingPosition.line))
@@ -21,7 +21,7 @@ object MacroCompatScala2 {
   }
 
   def clueImpl(c: Context)(value: c.Tree): c.Tree = {
-    import c.universe._
+    import c.universe.*
     val text: String =
       if (value.pos != null && value.pos.isRange) {
         val chars = value.pos.source.content
@@ -46,7 +46,7 @@ object MacroCompatScala2 {
     New(
       c.internal.typeRef(
         NoPrefix,
-        c.mirror.staticClass(classOf[Clue[_]].getName()),
+        c.mirror.staticClass(classOf[Clue[?]].getName()),
         List(value.tpe.widen),
       ),
       source,
@@ -56,7 +56,7 @@ object MacroCompatScala2 {
   }
 
   def compileErrorsImpl(c: Context)(code: c.Tree): c.Tree = {
-    import c.universe._
+    import c.universe.*
     val toParse: String = code match {
       case Literal(Constant(literal: String)) => literal
       case _ => c.abort(

@@ -1,9 +1,9 @@
 package munit.internal.io
 
 import java.nio.charset.StandardCharsets
-import java.{util => ju}
+import java.util as ju
 
-import scala.collection.JavaConverters._
+import scala.collection.JavaConverters.*
 import scala.scalajs.js
 
 object Files {

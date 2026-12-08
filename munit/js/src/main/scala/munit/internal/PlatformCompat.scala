@@ -63,7 +63,7 @@ object PlatformCompat {
   }
 
   // Scala.js does not support looking up annotations at runtime.
-  def isIgnoreSuite(cls: Class[_]): Boolean = false
+  def isIgnoreSuite(cls: Class[?]): Boolean = false
 
   final val isJVM = false
   final val isJS = true
@@ -75,7 +75,7 @@ object PlatformCompat {
   ): Option[MUnitRunner] = Reflect
     .lookupInstantiatableClass(taskDef.fullyQualifiedName()).map(cls =>
       new MUnitRunner(
-        cls.runtimeClass.asInstanceOf[Class[_ <: munit.Suite]],
+        cls.runtimeClass.asInstanceOf[Class[? <: munit.Suite]],
         cls.newInstance().asInstanceOf[munit.Suite],
       )
     )

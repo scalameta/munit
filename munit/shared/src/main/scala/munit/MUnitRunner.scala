@@ -17,13 +17,13 @@ import org.junit.runner.manipulation.{Filter, Filterable}
 import org.junit.runner.notification.{Failure, RunNotifier}
 import org.junit.runner.{Description, Runner}
 
-class MUnitRunner(val cls: Class[_ <: Suite], val suite: Suite)
+class MUnitRunner(val cls: Class[? <: Suite], val suite: Suite)
     extends Runner with Filterable with Configurable {
 
-  def this(cls: Class[_ <: Suite], newInstance: () => Suite) =
+  def this(cls: Class[? <: Suite], newInstance: () => Suite) =
     this(cls, newInstance())
 
-  def this(cls: Class[_ <: Suite]) =
+  def this(cls: Class[? <: Suite]) =
     this(MUnitRunner.ensureEligibleConstructor(cls), cls.newInstance())
 
   private implicit val ec: ExecutionContext = suite.munitExecutionContext
@@ -38,7 +38,7 @@ class MUnitRunner(val cls: Class[_ <: Suite], val suite: Suite)
   private val testNames: mutable.Set[String] = mutable.Set.empty[String]
 
   private lazy val munitTests: mutable.ArrayBuffer[Test] = mutable
-    .ArrayBuffer[Test](suite.munitTests(): _*)
+    .ArrayBuffer[Test](suite.munitTests()*)
 
   // Suite fixtures are implemented as regular fixtures
   // We split up the before*/after* methods so we can order them explicitly
@@ -53,7 +53,7 @@ class MUnitRunner(val cls: Class[_ <: Suite], val suite: Suite)
     override def afterEach(context: AfterEach): Unit = suite.afterEach(context)
     override def afterAll(): Unit = suite.afterAll()
   }
-  private lazy val munitFixtures: List[AnyFixture[_]] = suiteFixtureBefore ::
+  private lazy val munitFixtures: List[AnyFixture[?]] = suiteFixtureBefore ::
     suite.munitFixtures.toList ::: suiteFixtureAfter :: Nil
 
   override def filter(filter: Filter): Unit = {
@@ -74,7 +74,7 @@ class MUnitRunner(val cls: Class[_ <: Suite], val suite: Suite)
         }.find(candidate => !testNames.contains(candidate)).head
         testNames += testName
         val desc = Description
-          .createTestDescription(cls, testName, test.annotations: _*)
+          .createTestDescription(cls, testName, test.annotations*)
         desc
       },
     )
@@ -149,7 +149,7 @@ class MUnitRunner(val cls: Class[_ <: Suite], val suite: Suite)
 
   private[munit] class BeforeAllResult(
       val isSuccess: Boolean,
-      val loadedFixtures: List[AnyFixture[_]],
+      val loadedFixtures: List[AnyFixture[?]],
       val errors: List[Throwable],
   )
 
@@ -162,7 +162,7 @@ class MUnitRunner(val cls: Class[_ <: Suite], val suite: Suite)
    */
   private def runBeforeAll(notifier: RunNotifier): Future[BeforeAllResult] =
     Future.unit.flatMap { _ =>
-      val result: Future[List[Try[(AnyFixture[_], Boolean)]]] = sequenceFutures(
+      val result: Future[List[Try[(AnyFixture[?], Boolean)]]] = sequenceFutures(
         munitFixtures.iterator.map(f =>
           runHiddenTest(
             notifier,
@@ -172,7 +172,7 @@ class MUnitRunner(val cls: Class[_ <: Suite], val suite: Suite)
         )
       )
       result.map { results =>
-        val loadedFixtures = List.newBuilder[AnyFixture[_]]
+        val loadedFixtures = List.newBuilder[AnyFixture[?]]
         val errors = List.newBuilder[Throwable]
         var isSuccess = true
         results.foreach {
@@ -200,7 +200,7 @@ class MUnitRunner(val cls: Class[_ <: Suite], val suite: Suite)
       munitFixtures.iterator
         .map(f => valueTransform(() => f.beforeEach(context)).map(_ => f))
     ).map { results =>
-      val loadedFixtures = List.newBuilder[AnyFixture[_]]
+      val loadedFixtures = List.newBuilder[AnyFixture[?]]
       val errors = List.newBuilder[Throwable]
       results.foreach {
         case util.Failure(ex) => errors += ex
@@ -213,8 +213,8 @@ class MUnitRunner(val cls: Class[_ <: Suite], val suite: Suite)
 
   private def runAfterEach(
       test: Test,
-      fixtures: List[AnyFixture[_]],
-  ): Future[List[Try[_]]] = {
+      fixtures: List[AnyFixture[?]],
+  ): Future[List[Try[?]]] = {
     val context = new AfterEach(test)
     sequenceFutures(
       fixtures.iterator.map(f => valueTransform(() => f.afterEach(context)))
@@ -282,9 +282,9 @@ class MUnitRunner(val cls: Class[_ <: Suite], val suite: Suite)
       description: Description,
       test: Test,
   ): Future[Unit] = {
-    import scala.util.{Failure => TryFailure}
-    import scala.util.{Success => TrySuccess}
-    import org.junit.runner.notification.{Failure => JunitFailure}
+    import scala.util.Failure as TryFailure
+    import scala.util.Success as TrySuccess
+    import org.junit.runner.notification.Failure as JunitFailure
 
     def addSuppressed(firstError: Throwable, otherErrors: Seq[Throwable]) = {
       otherErrors.foreach(err => firstError.addSuppressed(err))
@@ -373,7 +373,7 @@ class MUnitRunner(val cls: Class[_ <: Suite], val suite: Suite)
   private def valueTransform(thunk: () => Any): Future[Any] = suite match {
     case funSuite: FunSuite => funSuite.munitValueTransform(thunk())
     case _ => Future(thunk()).flatMap {
-        case f: Future[_] => f
+        case f: Future[?] => f
         case other => Future.successful(other)
       }
   }
@@ -382,17 +382,17 @@ class MUnitRunner(val cls: Class[_ <: Suite], val suite: Suite)
 
 object MUnitRunner {
   private def ensureEligibleConstructor(
-      cls: Class[_ <: Suite]
-  ): Class[_ <: Suite] = {
+      cls: Class[? <: Suite]
+  ): Class[? <: Suite] = {
     require(
       hasEligibleConstructor(cls),
       s"Class '${cls.getName}' is missing a public empty argument constructor",
     )
     cls
   }
-  private def hasEligibleConstructor(cls: Class[_ <: Suite]): Boolean =
+  private def hasEligibleConstructor(cls: Class[? <: Suite]): Boolean =
     try {
-      val constructor = cls.getConstructor(new Array[java.lang.Class[_]](0): _*)
+      val constructor = cls.getConstructor(new Array[java.lang.Class[?]](0)*)
       Modifier.isPublic(constructor.getModifiers)
     } catch { case nsme: NoSuchMethodException => false }
 

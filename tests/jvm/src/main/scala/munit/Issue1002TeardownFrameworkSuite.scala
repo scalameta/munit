@@ -17,7 +17,7 @@ class Issue1002TeardownFrameworkSuite extends FunSuite {
     }
   }
 
-  override def munitFixtures: Seq[AnyFixture[_]] = super.munitFixtures ++
+  override def munitFixtures: Seq[AnyFixture[?]] = super.munitFixtures ++
     List(futureFixture)
 
   override def afterAll(): Unit = assert(cleanedUp)

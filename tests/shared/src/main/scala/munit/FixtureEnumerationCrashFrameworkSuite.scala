@@ -1,7 +1,7 @@
 package munit
 
 class FixtureEnumerationCrashFrameworkSuite extends munit.FunSuite {
-  override def munitFixtures: Seq[AnyFixture[_]] =
+  override def munitFixtures: Seq[AnyFixture[?]] =
     throw new RuntimeException("boom")
 
   test("hello") {}

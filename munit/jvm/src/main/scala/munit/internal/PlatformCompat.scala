@@ -72,7 +72,7 @@ object PlatformCompat {
     () => scheduled.cancel(false)
   }
 
-  def isIgnoreSuite(cls: Class[_]): Boolean = cls
+  def isIgnoreSuite(cls: Class[?]): Boolean = cls
     .getAnnotationsByType(classOf[munit.IgnoreSuite]).nonEmpty
   final val isJVM = true
   final val isJS = false

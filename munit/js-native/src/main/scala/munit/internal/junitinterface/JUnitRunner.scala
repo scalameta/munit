@@ -6,7 +6,7 @@ package munit.internal.junitinterface
 
 import munit.internal.PlatformCompat
 
-import sbt.testing._
+import sbt.testing.*
 
 final class JUnitRunner(
     val args: Array[String],

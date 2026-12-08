@@ -1,13 +1,13 @@
 package munit.sbtmunit
 
-import sbt._
+import sbt.*
 import sbt.testing.{Event, Status}
 
 import java.text.SimpleDateFormat
 import java.util.concurrent.{ConcurrentHashMap, ConcurrentLinkedQueue}
-import java.{util => ju}
+import java.util as ju
 
-import scala.collection.JavaConverters._
+import scala.collection.JavaConverters.*
 
 class MUnitTestsListener(
     listener: MUnitReportListener,

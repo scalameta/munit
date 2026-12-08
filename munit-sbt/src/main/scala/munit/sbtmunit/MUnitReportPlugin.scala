@@ -1,13 +1,13 @@
 package munit.sbtmunit
 
-import sbt.Keys._
-import sbt._
+import sbt.*
+import sbt.Keys.*
 
-import MUnitPlugin.autoImport._
+import MUnitPlugin.autoImport.*
 
 object MUnitReportPlugin extends AutoPlugin {
   override def requires = MUnitPlugin
-  override val projectSettings: List[Setting[_ <: Seq[Object]]] = List(
+  override val projectSettings: List[Setting[? <: Seq[Object]]] = List(
     libraryDependencies ++= {
       if ("unknown" == BuildInfo.munitVersion) Nil
       else List("org.scalameta" %% "munit-docs" % BuildInfo.munitVersion)

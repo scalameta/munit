@@ -134,7 +134,7 @@ object DiffUtils {
   }
 
   private def getDeltaText(delta: Delta[String]) = {
-    import scala.collection.JavaConverters._
+    import scala.collection.JavaConverters.*
     val buffer = new util.ArrayList[String]
     for (line <- delta.getOriginal.getLines.asScala) buffer.add("-" + line)
     for (line <- delta.getRevised.getLines.asScala) buffer.add("+" + line)

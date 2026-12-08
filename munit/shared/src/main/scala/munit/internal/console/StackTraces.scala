@@ -1,7 +1,7 @@
 // Adaptation of https://github.com/lihaoyi/utest/blob/5c0fd1c25381592e1301f4bd97b0bf18a65a0a1a/utest/src/utest/framework/StackMarker.scala
 package munit.internal.console
 
-import java.{util => ju}
+import java.util as ju
 
 /** Utility methods for trimming unrelated elements from stack traces */
 class StackTraces

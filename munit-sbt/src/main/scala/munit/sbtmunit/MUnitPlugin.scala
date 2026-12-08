@@ -1,13 +1,13 @@
 package munit.sbtmunit
 
-import sbt.Keys._
-import sbt._
-import sbt.plugins._
+import sbt.*
+import sbt.Keys.*
+import sbt.plugins.*
 
 import java.nio.file.{Files, Paths}
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.{util => ju}
+import java.util as ju
 
 object MUnitPlugin extends AutoPlugin {
   override def trigger = allRequirements
@@ -28,16 +28,16 @@ object MUnitPlugin extends AutoPlugin {
     val munitReportListener: SettingKey[Option[MUnitReportListener]] =
       settingKey[Option[MUnitReportListener]]("The listener to handle reports.")
   }
-  import autoImport._
+  import autoImport.*
 
-  override val globalSettings: List[Setting[_ <: Option[Object]]] = List(
+  override val globalSettings: List[Setting[? <: Option[Object]]] = List(
     munitBucketName := Some("munit-test-reports"),
     munitRepository := Option(System.getenv("GITHUB_REPOSITORY")),
     munitRef := Option(System.getenv("GITHUB_REF")),
     munitSha := Option(System.getenv("GITHUB_SHA")),
   )
 
-  override val projectSettings: Seq[Def.Setting[_]] = List(
+  override val projectSettings: Seq[Def.Setting[?]] = List(
     munitReportListener := {
       for {
         credentials <- Option(System.getenv("GOOGLE_APPLICATION_CREDENTIALS"))

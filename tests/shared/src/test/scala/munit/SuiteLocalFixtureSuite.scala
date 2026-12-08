@@ -17,7 +17,7 @@ class SuiteLocalFixtureSuite extends FunSuite {
     }
   }
 
-  override def munitFixtures: Seq[Fixture[_]] = List(counter)
+  override def munitFixtures: Seq[Fixture[?]] = List(counter)
 
   override def beforeAll(): Unit = assertEquals(counter(), 0)
 

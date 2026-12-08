@@ -14,7 +14,7 @@ class TestLocalFixtureSuite extends FunSuite {
   override def afterEach(context: AfterEach): Unit =
     assertEquals(name(), context.test.name + "-after")
 
-  override def munitFixtures: Seq[Fixture[_]] = List(name, name2)
+  override def munitFixtures: Seq[Fixture[?]] = List(name, name2)
 
   test("basic")(assertEquals(name(), "basic-before"))
 

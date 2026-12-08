@@ -2,9 +2,9 @@ package munit
 
 import munit.internal.{PlatformCompat, console}
 
-import scala.concurrent._
-import scala.concurrent.duration._
-import scala.util._
+import scala.concurrent.*
+import scala.concurrent.duration.*
+import scala.util.*
 
 final class EventuallyOptions private (
     val maxRetries: Int,
@@ -88,7 +88,7 @@ object EventuallyOptions {
     new EventuallyOptions(requirePositive(maxRetries), requirePositive(sleep))
 
   private val isAssertion =
-    (ex: Throwable) => ex.isInstanceOf[FailExceptionLike[_]]
+    (ex: Throwable) => ex.isInstanceOf[FailExceptionLike[?]]
 
   /** Retries nothing, so `eventually` evaluates its body exactly once. */
   val disabled: EventuallyOptions = new EventuallyOptions(0, Duration.Zero)

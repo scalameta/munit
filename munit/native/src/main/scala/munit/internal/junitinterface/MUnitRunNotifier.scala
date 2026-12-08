@@ -1,6 +1,6 @@
 package munit.internal.junitinterface
 
-import java.util.concurrent._
+import java.util.concurrent.*
 
 import org.junit.runner.{Description, notification}
 

@@ -3,7 +3,7 @@ package munit.internal
 import munit.{Clue, Location}
 
 import scala.language.experimental.macros
-import scala.quoted._
+import scala.quoted.*
 
 object MacroCompat {
   private val workingDirectory: String = {
@@ -18,7 +18,7 @@ object MacroCompat {
   }
 
   def locationImpl()(using Quotes): Expr[Location] = {
-    import quotes.reflect._
+    import quotes.reflect.*
     val pos = Position.ofMacroExpansion
     val path0 = pos.sourceFile.getJPath.map(_.toString())
       .getOrElse(pos.sourceFile.path)
@@ -36,7 +36,7 @@ object MacroCompat {
   }
 
   def clueImpl[T: Type](value: Expr[T])(using Quotes): Expr[Clue[T]] = {
-    import quotes.reflect._
+    import quotes.reflect.*
     val source = value.asTerm.pos.sourceCode.getOrElse("")
     val valueType = TypeTree.of[T].show(using Printer.TreeShortCode)
     '{ new Clue(${ Expr(source) }, $value, ${ Expr(valueType) }) }
