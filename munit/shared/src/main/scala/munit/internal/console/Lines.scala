@@ -4,7 +4,6 @@ import munit.diff.console.AnsiColors
 import munit.internal.io.PlatformIO.{Files, Path, Paths}
 import munit.{Clues, Location}
 
-import scala.collection.JavaConverters.*
 import scala.collection.mutable
 import scala.util.control.NonFatal
 
@@ -36,8 +35,10 @@ class Lines extends Serializable {
   ): String =
     try {
       val path = findPath(Path.workingDirectory.toString, location.path, 3)
-      val lines = filecache
-        .getOrElseUpdate(path, Files.readAllLines(path).asScala.toArray)
+      val lines = filecache.getOrElseUpdate(
+        path,
+        Files.readAllLines(path).toArray(Array.empty[String]),
+      )
       val slice = lines.slice(location.line - 2, location.line + 1)
       implicit val out: StringBuilder = new StringBuilder()
       if (slice.length >= 2) {

@@ -3,13 +3,10 @@ package munit.internal.io
 import java.net.URI
 import java.util
 
-import scala.collection.JavaConverters.*
-
 // Rough implementation of java.nio.Path, should work similarly for the happy
 // path but has undefined behavior for error handling.
 case class MunitPath(filename: String) {
-  private[this] val escapedSeparator = java.util.regex.Pattern
-    .quote(File.separator)
+  private val escapedSeparator = java.util.regex.Pattern.quote(File.separator)
 
   private def adjustIndex(idx: Int): Int = if (isAbsolute) idx + 1 else idx
   def subpath(beginIndex: Int, endIndex: Int): MunitPath = MunitPath(
@@ -94,8 +91,8 @@ case class MunitPath(filename: String) {
     .startsWith(paths(other))
   private def paths(name: String) = name.split(escapedSeparator)
   override def toString: String = filename
-  def iterator(): util.Iterator[MunitPath] = filename.split(File.separator)
-    .iterator.map(name => MunitPath(name): MunitPath).asJava
+  def iterator(): util.Iterator[MunitPath] = util.Arrays
+    .asList(filename.split(File.separator).map(MunitPath(_))*).iterator()
 }
 
 object MunitPath {

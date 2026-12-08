@@ -18,7 +18,9 @@ trait SuiteTransforms {
     try munitSuiteTransforms.foldLeft(tests) { case (ts, fn) => fn(ts) }
     catch {
       case NonFatal(e) => List(
-          new Test("munitSuiteTransform", () => Future.failed(e))(Location.empty)
+          new Test("munitSuiteTransform", () => Future.failed(e))(using
+            Location.empty
+          )
         )
     }
 

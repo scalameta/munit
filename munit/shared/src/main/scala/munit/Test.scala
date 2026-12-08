@@ -29,7 +29,7 @@ final class Test(
   def withBodyMap(newBody: Future[Any] => Future[Any]): Test =
     withBody(() => newBody(body()))
 
-  private[this] def copy[A](
+  private def copy[A](
       name: String = this.name,
       body: () => Future[Any] = this.body,
       tags: Set[Tag] = this.tags,

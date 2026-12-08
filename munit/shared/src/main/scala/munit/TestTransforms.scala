@@ -32,7 +32,9 @@ trait TestTransforms {
             )
           )
           else Success(())
-        )(munitExecutionContext)
+        )(using
+          munitExecutionContext
+        )
       )
       else t
     },
@@ -44,7 +46,7 @@ trait TestTransforms {
     { t =>
       if (t.tags(Flaky) && munitFlakyOK) t
         .withBodyMap(_.recover { case ex => new TestValues.FlakyFailure(ex) }(
-          munitExecutionContext
+          using munitExecutionContext
         ))
       else t
     },
@@ -80,7 +82,7 @@ trait TestTransforms {
               })
             }
           }
-        }(munitExecutionContext)
+        }(using munitExecutionContext)
       }
     },
   )

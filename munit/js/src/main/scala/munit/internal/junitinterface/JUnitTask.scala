@@ -37,8 +37,9 @@ final class JUnitTask(
       new JUnitReporter(eventHandler, loggers, runSettings, _taskDef)
     try PlatformCompat.newRunner(_taskDef, classLoader).foreach { runner =>
         runner.filter(runSettings.tags)
-        runner.runAsync(new MUnitRunNotifier(reporter))
-          .foreach(_ => continuation(Array()))(PlatformCompat.executionContext)
+        runner.runAsync(new MUnitRunNotifier(reporter)).foreach(_ =>
+          continuation(Array())
+        )(using PlatformCompat.executionContext)
       }
     catch { case ex: Throwable => reporter.reportTestSuiteError(ex) }
     finally reporter.flush()

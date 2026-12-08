@@ -71,7 +71,7 @@ object PlatformCompat {
         timeout.cancel(false)
       }
       ec.execute(() =>
-        try startFuture().onComplete(completeWith)(ec)
+        try startFuture().onComplete(completeWith)(using ec)
         catch { case NonFatal(ex) => completeWith(util.Failure(ex)) }
       )
       onComplete.future
@@ -105,7 +105,7 @@ object PlatformCompat {
         cls.newInstance().asInstanceOf[munit.Suite],
       )
     )
-  private var myClassLoader: ClassLoader = _
+  private var myClassLoader: ClassLoader = null
   def setThisClassLoader(loader: ClassLoader): Unit = myClassLoader = loader
   def getThisClassLoader: ClassLoader = myClassLoader
 

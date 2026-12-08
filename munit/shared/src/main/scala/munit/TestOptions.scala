@@ -1,5 +1,7 @@
 package munit
 
+import scala.language.implicitConversions
+
 /**
  * Options used when running a test. It can be built implicitly from a [[String]]
  * (@see [[munit.TestOptionsConversions]])
@@ -27,7 +29,7 @@ final class TestOptions(
   def pending(comment: String): TestOptions = pending.tag(PendingComment(comment))
   def only: TestOptions = tag(Only)
   def tag(t: Tag): TestOptions = copy(tags = tags + t)
-  private[this] def copy(
+  private def copy(
       name: String = this.name,
       tags: Set[Tag] = this.tags,
       location: Location = this.location,
