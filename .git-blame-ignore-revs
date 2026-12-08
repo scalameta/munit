@@ -6,3 +6,6 @@
 
 # Scala Steward: Reformat with scalafmt 3.9.0
 416d9458020004a9491df520dcf4e8df2c5c15a9
+
+# Reformat with Scala 3 syntax
+5da5df3e1b73bc5d59f468ebf3f8fb6e80024947
