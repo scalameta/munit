@@ -1,6 +1,6 @@
 package munit
 
-import scala.concurrent.duration._
+import scala.concurrent.duration.*
 
 class EventuallyStackTraceFrameworkSuite extends FunSuite {
   private implicit val options: EventuallyOptions = EventuallyOptions(4, 1.milli)

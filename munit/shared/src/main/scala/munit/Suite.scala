@@ -22,7 +22,7 @@ abstract class Suite extends PlatformSuite {
   def munitTests(): Seq[Test]
 
   /** Fixtures that can be reused for individual test cases or entire suites. */
-  def munitFixtures: Seq[AnyFixture[_]] = Nil
+  def munitFixtures: Seq[AnyFixture[?]] = Nil
 
   private val parasiticExecutionContext = new ExecutionContext {
     def execute(runnable: Runnable): Unit = runnable.run()

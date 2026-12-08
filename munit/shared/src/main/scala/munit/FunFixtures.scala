@@ -22,8 +22,8 @@ trait FunFixtures {
       setup(options).flatMap(argument =>
         munitValueTransform(body(argument)).transformWith(testValue =>
           teardown(argument).transform {
-            case teardownFailure: Failure[_] => testValue match {
-                case testFailure: Failure[_] =>
+            case teardownFailure: Failure[?] => testValue match {
+                case testFailure: Failure[?] =>
                   testFailure.exception.addSuppressed(teardownFailure.exception)
                   testFailure
                 case _ => teardownFailure

@@ -11,7 +11,7 @@ class Issue1002AfterAllFrameworkSuite extends FunSuite {
     override def afterAll(): Future[Unit] = Future(Thread.sleep(50))
   }
 
-  override def munitFixtures: Seq[AnyFixture[_]] = super.munitFixtures ++
+  override def munitFixtures: Seq[AnyFixture[?]] = super.munitFixtures ++
     List(futureFixture)
 
   // afterAll will not execute if fixture is still running

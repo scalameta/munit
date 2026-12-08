@@ -1,14 +1,14 @@
 // Adaptation of https://github.com/lihaoyi/PPrint/blob/e6a918c259ed7ae1998bbf58c360334a3f0157ca/pprint/src/pprint/Walker.scala
 package munit.internal.console
 
-import munit.diff.console.{Printers => DiffPrinters}
+import munit.diff.console.Printers as DiffPrinters
 import munit.diff.{EmptyPrinter, Printer}
 import munit.internal.Compat
 import munit.{Clues, Location, Printable}
 
 object Printers {
 
-  import DiffPrinters._
+  import DiffPrinters.*
 
   def log(any: Any, printer: Printer = EmptyPrinter)(implicit
       loc: Location
@@ -61,7 +61,7 @@ object Printers {
           }
         case None => out.append("None")
         case Nil => out.append("Nil")
-        case x: Map[_, _] => printApply(
+        case x: Map[?, ?] => printApply(
             Compat.collectionClassName(x),
             x.iterator,
             out,
@@ -72,18 +72,18 @@ object Printers {
             out.append(" -> ")
             loop(value, nextIndent)
           }
-        case x: Iterable[_] => printApply(
+        case x: Iterable[?] => printApply(
             Compat.collectionClassName(x),
             x.iterator,
             out,
             indent,
             nextIndent,
           )(value => loop(value, nextIndent))
-        case x: Array[_] =>
+        case x: Array[?] =>
           printApply("Array", x.iterator, out, indent, nextIndent)(value =>
             loop(value, nextIndent)
           )
-        case it: Iterator[_] =>
+        case it: Iterator[?] =>
           if (it.isEmpty) out.append("empty iterator")
           else out.append("non-empty iterator")
         case p: Product =>

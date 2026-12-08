@@ -19,6 +19,6 @@ class Tag(val value: String)
     acc = Statics.mix(acc, Statics.anyHash(value))
     acc
   }
-  def annotationType(): Class[_ <: Annotation] = this.getClass()
+  def annotationType(): Class[? <: Annotation] = this.getClass()
   override def toString(): String = s"Tag($value)"
 }

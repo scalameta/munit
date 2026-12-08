@@ -4,7 +4,7 @@ import sbt.testing.Event
 
 // Framework tests needs to be manually added to FrameworkSuite.tests
 class FrameworkTest(
-    val cls: Class[_ <: FunSuite],
+    val cls: Class[? <: FunSuite],
     val expected: String,
     val tags: Set[Tag] = Set.empty,
     val format: FrameworkTestFormat = SbtFormat,

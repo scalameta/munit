@@ -2,9 +2,9 @@ package munit
 
 import munit.internal.PlatformCompat
 
-import scala.concurrent._
-import scala.concurrent.duration._
-import scala.util._
+import scala.concurrent.*
+import scala.concurrent.duration.*
+import scala.util.*
 
 class EventuallySuite extends FunSuite {
   implicit val ec: ExecutionContext = PlatformCompat.executionContext

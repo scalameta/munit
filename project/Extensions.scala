@@ -15,7 +15,7 @@ object Extensions {
   implicit class ProjectConfigureExtensions(private val f: Project => Project)
       extends AnyVal {
     def settings(ss: Def.SettingsDefinition*): Project => Project = f
-      .andThen(_.settings(ss *))
+      .andThen(_.settings(ss*))
   }
 
   /* `bspEnabled := false` leaves a row out of the BSP workspace, so an IDE
@@ -58,8 +58,8 @@ object Extensions {
         platform: VirtualAxis.PlatformAxis
     )(versions: Versions, ss: Seq[Setting[?]])(
         f: Project => Project
-    ): ProjectMatrix = self.addPlatformsBy(platform)(versions *)((_, sv) =>
-      f.andThen(_.settings(ss ++ ideSkip(platform, sv.scalaVersion) *))
+    ): ProjectMatrix = self.addPlatformsBy(platform)(versions*)((_, sv) =>
+      f.andThen(_.settings(ss ++ ideSkip(platform, sv.scalaVersion)*))
     )
 
     def crossJvm(versions: Versions, ss: Seq[Setting[?]] = Nil)(

@@ -3,7 +3,7 @@ package munit.internal.io
 import java.net.URI
 import java.util
 
-import scala.collection.JavaConverters._
+import scala.collection.JavaConverters.*
 
 // Rough implementation of java.nio.Path, should work similarly for the happy
 // path but has undefined behavior for error handling.

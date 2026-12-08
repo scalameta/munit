@@ -5,7 +5,7 @@ import java.util.concurrent.{Executors, ScheduledExecutorService, TimeUnit}
 import scala.concurrent.{ExecutionContext, Promise}
 
 class AsyncFixtureSuite extends BaseSuite {
-  case class PromiseWrapper(name: String, promise: Promise[_])
+  case class PromiseWrapper(name: String, promise: Promise[?])
   override def munitValueTransforms: List[ValueTransform] =
     super.munitValueTransforms ++ List(new ValueTransform(
       "PromiseWrapper",
@@ -77,7 +77,7 @@ class AsyncFixtureSuite extends BaseSuite {
     )
   }
 
-  override def munitFixtures: Seq[AnyFixture[_]] = List(message, latest)
+  override def munitFixtures: Seq[AnyFixture[?]] = List(message, latest)
 
   1.to(3)
     .foreach(i => test(s"test-$i")(assertEquals(message(), s"beforeEach-test-$i")))

@@ -4,7 +4,7 @@
 
 package munit.internal.junitinterface
 
-import sbt.testing._
+import sbt.testing.*
 
 abstract class JUnitFramework extends Framework {
 

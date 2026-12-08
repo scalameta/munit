@@ -2,7 +2,7 @@ package munit
 
 import munit.internal.console.StackTraces
 
-import scala.concurrent._
+import scala.concurrent.*
 
 trait ValueTransforms {
   this: BaseFunSuite =>
@@ -20,7 +20,7 @@ trait ValueTransforms {
     implicit val ec: ExecutionContext = munitExecutionContext
     // Takes an arbitrarily nested future `Future[Future[Future[...]]]` and
     // returns a `Future[T]` where `T` is not a `Future`.
-    def flattenFuture(future: Future[_]): Future[_] = future.map { value =>
+    def flattenFuture(future: Future[?]): Future[?] = future.map { value =>
       val transformed = munitValueTransforms.iterator.map(fn => fn(value))
         .collectFirst { case Some(future) => future }
       transformed match {
@@ -32,5 +32,5 @@ trait ValueTransforms {
   }
 
   final def munitFutureTransform: ValueTransform =
-    new ValueTransform("Future", { case e: Future[_] => e })
+    new ValueTransform("Future", { case e: Future[?] => e })
 }

@@ -4,7 +4,7 @@ import munit.diff.console.AnsiColors
 import munit.internal.io.PlatformIO.{Files, Path, Paths}
 import munit.{Clues, Location}
 
-import scala.collection.JavaConverters._
+import scala.collection.JavaConverters.*
 import scala.collection.mutable
 import scala.util.control.NonFatal
 

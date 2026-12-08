@@ -69,7 +69,7 @@ trait TestTransforms {
                 else s"$existing\n$suffix"
 
               Failure(Exceptions.rootCause(exception) match {
-                case fel: FailExceptionLike[_] => fel.updateMessage(append)
+                case fel: FailExceptionLike[?] => fel.updateMessage(append)
                 case e => new FailException(
                     message =
                       append(Option(e.getMessage).getOrElse(e.getClass.getName)),

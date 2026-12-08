@@ -2,7 +2,7 @@ package munit
 
 import scala.concurrent.Promise
 import scala.concurrent.duration.Duration
-import scala.scalajs.js.timers._
+import scala.scalajs.js.timers.*
 
 class TimeoutSuite extends BaseSuite {
   override def munitTimeout: Duration = Duration(3, "ms")

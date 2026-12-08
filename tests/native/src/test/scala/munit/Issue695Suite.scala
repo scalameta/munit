@@ -1,6 +1,6 @@
 package munit
 
-import scala.concurrent._
+import scala.concurrent.*
 
 class Issue695Suite extends FunSuite {
   override def munitExecutionContext: ExecutionContext = ExecutionContext.global

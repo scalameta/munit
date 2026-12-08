@@ -2,11 +2,11 @@ package munit.diff
 
 import munit.diff.console.{AnsiColors, Printers}
 
-import scala.collection.JavaConverters._
+import scala.collection.JavaConverters.*
 
 class Diff(val obtained: String, val expected: String, val options: DiffOptions)
     extends Serializable {
-  import Diff._
+  import Diff.*
 
   def this(obtained: String, expected: String) =
     this(obtained, expected, implicitly[DiffOptions])

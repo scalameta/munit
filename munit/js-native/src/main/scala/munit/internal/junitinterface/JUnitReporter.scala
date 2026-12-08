@@ -7,7 +7,7 @@ package munit.internal.junitinterface
 import munit.diff.console.AnsiColors
 import munit.internal.PlatformCompat
 
-import sbt.testing._
+import sbt.testing.*
 
 final class JUnitReporter(
     eventHandler: EventHandler,
@@ -15,7 +15,7 @@ final class JUnitReporter(
     settings: RunSettings,
     taskDef: TaskDef,
 ) {
-  import JUnitReporter._
+  import JUnitReporter.*
 
   private var suiteStartNanos: Long = Long.MaxValue
   private var failedCount = 0
@@ -179,7 +179,7 @@ final class JUnitReporter(
         case _ => l.info(msg)
       }
     }
-    else logNonSbt(filterAnsi(s, loggers: _*))
+    else logNonSbt(filterAnsi(s, loggers*))
 
   private def logNonSbt(message: String): Unit =
     if (buffer eq null) println(message) else buffer.append(message)
