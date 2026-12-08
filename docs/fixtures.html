@@ -89,7 +89,7 @@ resources after a test case.</p>
 <p>Use <code>FunFixture.map2</code> to compose multiple fixtures into a single fixture.</p>
 <pre><code class="hljs css language-scala"><span class="hljs-comment">// Fixture with access to two temporary files.</span>
 <span class="hljs-keyword">val</span> files2 = <span class="hljs-type">FunFixture</span>.map2(files, files)
-<span class="hljs-comment">// files2: FunFixture[(Path, Path)] = munit.FunFixtures$FunFixture@730582fa</span>
+<span class="hljs-comment">// files2: FunFixture[(Path, Path)] = munit.FunFixtures$FunFixture@667a1e35</span>
 files2.test(<span class="hljs-string">"two"</span>) {
   <span class="hljs-keyword">case</span> (file1, file2) =&gt;
     assertNotEquals(file1, file2)
@@ -111,7 +111,7 @@ capabilities come at the price of ergonomics of the API.</p>
 <span class="hljs-keyword">import</span> munit._
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">FilesSuite</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">FunSuite</span> </span>{
   <span class="hljs-keyword">val</span> file = <span class="hljs-keyword">new</span> <span class="hljs-type">Fixture</span>[<span class="hljs-type">Path</span>](<span class="hljs-string">"files"</span>) {
-    <span class="hljs-keyword">var</span> file: <span class="hljs-type">Path</span> = <span class="hljs-literal">null</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> file: <span class="hljs-type">Path</span> = <span class="hljs-literal">null</span>
     <span class="hljs-function"><span class="hljs-keyword">def</span> <span class="hljs-title">apply</span></span>() = file
     <span class="hljs-keyword">override</span> <span class="hljs-function"><span class="hljs-keyword">def</span> <span class="hljs-title">beforeEach</span></span>(context: <span class="hljs-type">BeforeEach</span>): <span class="hljs-type">Unit</span> = {
       file = <span class="hljs-type">Files</span>.createTempFile(<span class="hljs-string">"files"</span>, context.test.name)
@@ -121,7 +121,7 @@ capabilities come at the price of ergonomics of the API.</p>
       <span class="hljs-type">Files</span>.deleteIfExists(file)
     }
   }
-  <span class="hljs-keyword">override</span> <span class="hljs-function"><span class="hljs-keyword">def</span> <span class="hljs-title">munitFixtures</span> </span>= <span class="hljs-type">List</span>(file)
+  <span class="hljs-keyword">override</span> <span class="hljs-function"><span class="hljs-keyword">def</span> <span class="hljs-title">munitFixtures</span></span>: <span class="hljs-type">Seq</span>[<span class="hljs-type">AnyFixture</span>[_]] = <span class="hljs-type">List</span>(file)
 
   test(<span class="hljs-string">"exists"</span>) {
     <span class="hljs-comment">// `file` is the temporary file that was created for this test case.</span>
@@ -146,7 +146,7 @@ they override the <code>beforeAll()</code> and <code>afterAll()</code> methods i
       connection.close()
     }
   }
-  <span class="hljs-keyword">override</span> <span class="hljs-function"><span class="hljs-keyword">def</span> <span class="hljs-title">munitFixtures</span> </span>= <span class="hljs-type">List</span>(db)
+  <span class="hljs-keyword">override</span> <span class="hljs-function"><span class="hljs-keyword">def</span> <span class="hljs-title">munitFixtures</span></span>: <span class="hljs-type">Seq</span>[munit.<span class="hljs-type">AnyFixture</span>[_]] = <span class="hljs-type">List</span>(db)
 
   test(<span class="hljs-string">"test1"</span>) {
     db() <span class="hljs-comment">// database connection has been initialized</span>
@@ -217,6 +217,7 @@ methods <code>beforeAll</code>, <code>beforeEach</code>, <code>afterEach</code> 
 <pre><code class="hljs css language-scala"><span class="hljs-keyword">import</span> java.nio.file._
 <span class="hljs-keyword">import</span> java.sql.<span class="hljs-type">Connection</span>
 <span class="hljs-keyword">import</span> java.sql.<span class="hljs-type">DriverManager</span>
+<span class="hljs-keyword">import</span> munit.<span class="hljs-type">AnyFixture</span>
 <span class="hljs-keyword">import</span> munit.<span class="hljs-type">FutureFixture</span>
 <span class="hljs-keyword">import</span> munit.<span class="hljs-type">FunSuite</span>
 <span class="hljs-keyword">import</span> scala.concurrent.<span class="hljs-type">Future</span>
@@ -225,7 +226,7 @@ methods <code>beforeAll</code>, <code>beforeEach</code>, <code>afterEach</code> 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">AsyncFilesSuite</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">FunSuite</span> </span>{
 
   <span class="hljs-keyword">val</span> file = <span class="hljs-keyword">new</span> <span class="hljs-type">FutureFixture</span>[<span class="hljs-type">Path</span>](<span class="hljs-string">"files"</span>) {
-    <span class="hljs-keyword">var</span> file: <span class="hljs-type">Path</span> = <span class="hljs-literal">null</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">var</span> file: <span class="hljs-type">Path</span> = <span class="hljs-literal">null</span>
     <span class="hljs-function"><span class="hljs-keyword">def</span> <span class="hljs-title">apply</span></span>() = file
     <span class="hljs-keyword">override</span> <span class="hljs-function"><span class="hljs-keyword">def</span> <span class="hljs-title">beforeEach</span></span>(context: <span class="hljs-type">BeforeEach</span>): <span class="hljs-type">Future</span>[<span class="hljs-type">Unit</span>] = <span class="hljs-type">Future</span> {
       file = <span class="hljs-type">Files</span>.createTempFile(<span class="hljs-string">"files"</span>, context.test.name)
@@ -236,7 +237,7 @@ methods <code>beforeAll</code>, <code>beforeEach</code>, <code>afterEach</code> 
     }
   }
 
-  <span class="hljs-keyword">override</span> <span class="hljs-function"><span class="hljs-keyword">def</span> <span class="hljs-title">munitFixtures</span> </span>= <span class="hljs-type">List</span>(file)
+  <span class="hljs-keyword">override</span> <span class="hljs-function"><span class="hljs-keyword">def</span> <span class="hljs-title">munitFixtures</span></span>: <span class="hljs-type">Seq</span>[<span class="hljs-type">AnyFixture</span>[_]] = <span class="hljs-type">List</span>(file)
 
   test(<span class="hljs-string">"exists"</span>) {
     <span class="hljs-comment">// `file` is the temporary file that was created for this test case.</span>

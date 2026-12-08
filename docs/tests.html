@@ -73,8 +73,8 @@ does not crash with an exception.</p>
 <h2><a class="anchor" aria-hidden="true" id="declare-async-test"></a><a href="#declare-async-test" aria-hidden="true" class="hash-link"><svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewBox="0 0 16 16" width="16"><path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path></svg></a>Declare async test</h2>
 <p>Async tests are declared the same way as basic tests, except their test bodies
 return a value that can be converted into <code>Future[T]</code>.</p>
-<pre><code class="hljs css language-scala"><span class="hljs-keyword">import</span> scala.concurrent.<span class="hljs-type">Future</span>
-<span class="hljs-keyword">implicit</span> <span class="hljs-keyword">val</span> ec = scala.concurrent.<span class="hljs-type">ExecutionContext</span>.global
+<pre><code class="hljs css language-scala"><span class="hljs-keyword">import</span> scala.concurrent.{<span class="hljs-type">ExecutionContext</span>, <span class="hljs-type">ExecutionContextExecutor</span>, <span class="hljs-type">Future</span>}
+<span class="hljs-keyword">implicit</span> <span class="hljs-keyword">val</span> ec: <span class="hljs-type">ExecutionContextExecutor</span> = <span class="hljs-type">ExecutionContext</span>.global
 test(<span class="hljs-string">"async"</span>) {
   <span class="hljs-type">Future</span> {
     println(<span class="hljs-string">"Hello Internet!"</span>)
@@ -111,7 +111,7 @@ gets called.</p>
       <span class="hljs-keyword">case</span> <span class="hljs-type">LazyFuture</span>(run) =&gt; run()
     })
   )
-  <span class="hljs-keyword">implicit</span> <span class="hljs-keyword">val</span> ec = <span class="hljs-type">ExecutionContext</span>.global
+  <span class="hljs-keyword">implicit</span> <span class="hljs-keyword">val</span> ec: <span class="hljs-type">ExecutionContext</span> = <span class="hljs-type">ExecutionContext</span>.global
   test(<span class="hljs-string">"ok-task"</span>) {
     <span class="hljs-type">LazyFuture</span> {
       <span class="hljs-type">Thread</span>.sleep(<span class="hljs-number">5000</span>)
@@ -135,7 +135,7 @@ await.</p>
 <pre><code class="hljs css language-scala"><span class="hljs-keyword">import</span> scala.concurrent.duration.<span class="hljs-type">Duration</span>
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">CustomTimeoutSuite</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">munit</span>.<span class="hljs-title">FunSuite</span> </span>{
   <span class="hljs-comment">// await one second instead of default</span>
-  <span class="hljs-keyword">override</span> <span class="hljs-keyword">val</span> munitTimeout = <span class="hljs-type">Duration</span>(<span class="hljs-number">1</span>, <span class="hljs-string">"s"</span>)
+  <span class="hljs-keyword">override</span> <span class="hljs-keyword">val</span> munitTimeout: <span class="hljs-type">Duration</span> = <span class="hljs-type">Duration</span>(<span class="hljs-number">1</span>, <span class="hljs-string">"s"</span>)
   test(<span class="hljs-string">"slow-async"</span>) {
     <span class="hljs-type">Future</span> {
       <span class="hljs-type">Thread</span>.sleep(<span class="hljs-number">5000</span>)
@@ -233,7 +233,8 @@ the limit from the settings below (default: -1)</li>
 <pre><code class="hljs css language-scala"><span class="hljs-keyword">import</span> munit.<span class="hljs-type">FunSuite</span>
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">CustomContextSizeTest</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">FunSuite</span> </span>{
-  <span class="hljs-keyword">private</span> <span class="hljs-keyword">implicit</span> <span class="hljs-keyword">val</span> diffOptions = munit.diff.<span class="hljs-type">DiffOptions</span>.withContextSize(<span class="hljs-number">10</span>)
+  <span class="hljs-keyword">private</span> <span class="hljs-keyword">implicit</span> <span class="hljs-keyword">val</span> diffOptions: munit.diff.<span class="hljs-type">DiffOptions</span> =
+    munit.diff.<span class="hljs-type">DiffOptions</span>.withContextSize(<span class="hljs-number">10</span>)
 
   test(<span class="hljs-string">"contextSize"</span>) {
     <span class="hljs-keyword">val</span> a = <span class="hljs-type">List</span>(<span class="hljs-string">"a"</span>, <span class="hljs-string">"a"</span>, <span class="hljs-string">"a"</span>, <span class="hljs-string">"a"</span>, <span class="hljs-string">"a"</span>, <span class="hljs-string">"a"</span>, <span class="hljs-string">"a"</span>, <span class="hljs-string">"a"</span>, <span class="hljs-string">"a"</span>)
@@ -523,7 +524,7 @@ logic before and after tests.</p>
 <p>Declare an abstract <code>BaseSuite</code> to share configuration between all test suites
 in your project.</p>
 <pre><code class="hljs css language-scala"><span class="hljs-keyword">abstract</span> <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BaseSuite</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">munit</span>.<span class="hljs-title">FunSuite</span> </span>{
-  <span class="hljs-keyword">override</span> <span class="hljs-keyword">val</span> munitTimeout = <span class="hljs-type">Duration</span>(<span class="hljs-number">1</span>, <span class="hljs-string">"min"</span>)
+  <span class="hljs-keyword">override</span> <span class="hljs-keyword">val</span> munitTimeout: <span class="hljs-type">Duration</span> = <span class="hljs-type">Duration</span>(<span class="hljs-number">1</span>, <span class="hljs-string">"min"</span>)
   <span class="hljs-keyword">override</span> <span class="hljs-function"><span class="hljs-keyword">def</span> <span class="hljs-title">munitTestTransforms</span> </span>= <span class="hljs-keyword">super</span>.munitTestTransforms ++ <span class="hljs-type">List</span>(???)
   <span class="hljs-comment">// ...</span>
 }
