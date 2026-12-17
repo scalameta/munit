@@ -15,6 +15,7 @@ concurrency:
 
 env:
   java: '17' # the floor, and what we release from; post-jdk25 overrides it
+  SBT_OPTS: -Dsbt.override.build.repos=true -Dsbt.repository.config=${{ github.workspace }}/.github/sbt-repositories
 
 # A job's `name` is the required-check context; renaming one needs an admin
 # change to branch protection.

@@ -1,0 +1,5 @@
+# Google's mirror first: repo1 rate-limits GitHub's runners (HTTP 429)
+[repositories]
+  local
+  google-maven-central: https://maven-central.storage-download.googleapis.com/maven2/
+  maven-central
