@@ -75,7 +75,7 @@ class AssertionsSuite extends BaseSuite {
            |
            |But no implicit values were found that match type List[Int] <:< Vector[Int].
            |assertEquals(List(1), Vector(1))
-           |           ^
+           |            ^
            |""".stripMargin
       else
         """|error:
@@ -117,7 +117,7 @@ assertEquals(new A, new B)
            |
            |But no implicit values were found that match type A <:< B.
            |assertEquals(new A, new B)
-           |           ^
+           |            ^
            |""".stripMargin
       else
         """|error:
@@ -152,7 +152,7 @@ assertEquals(new A, new B)
            |
            |But no implicit values were found that match type Char <:< Int.
            |assertEquals('a', 'a'.toInt)
-           |           ^
+           |            ^
            |""".stripMargin
       else
         """|error:
@@ -193,7 +193,7 @@ assertEquals(new A, new B)
            |
            |But no implicit values were found that match type None.type <:< Some[Int].
            |assertEquals(None, Some(1))
-           |           ^
+           |            ^
            |""".stripMargin
       else
         """|error:
