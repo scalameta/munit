@@ -54,7 +54,8 @@ object MacroCompat {
     transparent inline def compileErrors(inline code: String): String = {
       val errors = scala.compiletime.testing.typeCheckErrors(code)
       errors.map { error =>
-        val indent = " " * (error.column - 1)
+        // Error.column counts from zero
+        val indent = " " * error.column
         val trimMessage = error.message.linesIterator
           .map(line => if (line.matches(" +")) "" else line).mkString("\n")
         val separator = if (error.message.contains('\n')) "\n" else " "

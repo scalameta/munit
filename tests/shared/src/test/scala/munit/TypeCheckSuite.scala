@@ -35,7 +35,7 @@ class TypeCheckSuite extends FunSuite {
            |  import munit.Clue.generate
            |
            |msg.foobar
-           |   ^
+           |    ^
            |""".stripMargin,
     ),
   )
@@ -50,7 +50,7 @@ class TypeCheckSuite extends FunSuite {
                 |""".stripMargin,
       "3" -> """|error: an identifier expected, but '=' found
                 |val x: = 2
-                |      ^
+                |       ^
                 |""".stripMargin,
     ),
   )
@@ -76,7 +76,7 @@ class TypeCheckSuite extends FunSuite {
            |  import munit.Clue.generate
            |
            |val n: Int = msg
-           |            ^
+           |             ^
            |""".stripMargin,
     ),
   )
